@@ -1,8 +1,11 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const profile = 'C:\\Users\\lenovo\\.dsh\\profiles\\desktop'
-const src = 'D:\\昔涟工作区\\plugins\\dsh-keyring'
+const here = path.dirname(fileURLToPath(import.meta.url))
+const src = path.resolve(here, '..')
+const profile = path.join(os.homedir(), '.dsh', 'profiles', 'desktop')
 const pkgPath = path.join(profile, 'package.json')
 
 const backup = `${pkgPath}.bak-${new Date().toISOString().replace(/[:.]/g, '-')}`
@@ -10,7 +13,7 @@ fs.copyFileSync(pkgPath, backup)
 
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
 pkg.dependencies = pkg.dependencies || {}
-pkg.dependencies['dsh-keyring'] = 'link:D:/昔涟工作区/plugins/dsh-keyring'
+pkg.dependencies['dsh-keyring'] = 'link:' + src.replace(/\\/g, '/')
 pkg.dsh = pkg.dsh || {}
 pkg.dsh.profile = pkg.dsh.profile || {}
 const bundles = Array.isArray(pkg.dsh.profile.bundles) ? pkg.dsh.profile.bundles : []
